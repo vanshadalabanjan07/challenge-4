@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArenaFlow 2026 | AI Stadium Command & Fan Concierge</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Background glow effects -->
+  <div class="glow-bg">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i data-lucide="shield-alert" class="logo-icon"></i>
+          <span class="logo-text">Arena<span>Flow</span> <small>2026</small></span>
+        </div>
+        <div class="tagline">FIFA WORLD CUP OPERATIONAL INTELLIGENCE</div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="command">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Stadium Command</span>
+        </button>
+        <button class="nav-item" data-view="fan">
+          <i data-lucide="compass"></i>
+          <span>Fan Concierge</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Widgets -->
+      <div class="sidebar-widgets">
+        <!-- Weather / Match widget -->
+        <div class="widget-card glass">
+          <div class="widget-header">
+            <span class="widget-title">Live Venue Status</span>
+            <span class="live-dot pulse"></span>
+          </div>
+          <div class="stadium-selector-wrapper">
+            <select id="stadiumSelect" class="stadium-select">
+              <option value="metlife">MetLife Stadium, NY/NJ</option>
+              <option value="azteca">Estadio Azteca, CDMX</option>
+              <option value="bcplace">BC Place, Vancouver</option>
+            </select>
+          </div>
+          <div class="status-grid">
+            <div class="status-stat">
+              <span class="stat-label">Matchday</span>
+              <span class="stat-val" id="matchdayVal">Group Stage</span>
+            </div>
+            <div class="status-stat">
+              <span class="stat-label">Temp / Weather</span>
+              <span class="stat-val" id="weatherVal">78°F | Clear</span>
+            </div>
+            <div class="status-stat">
+              <span class="stat-label">Gate Status</span>
+              <span class="stat-val text-green" id="gateSummary">All Open</span>
+            </div>
+            <div class="status-stat">
+              <span class="stat-label">Attendance</span>
+              <span class="stat-val" id="attendanceVal">82,500</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Core Status -->
+        <div class="widget-card glass ai-status-card">
+          <div class="ai-status-header">
+            <div class="ai-title">
+              <i data-lucide="sparkles" class="text-gold"></i>
+              <span>Gemini Engine</span>
+            </div>
+            <span class="badge badge-online">CONNECTED</span>
+          </div>
+          <p class="ai-desc">Real-time reasoning, translations, and predictive safety models active.</p>
+          <div class="ai-stats-row">
+            <span class="ai-stat-pill">Latency: 140ms</span>
+            <span class="ai-stat-pill">Acc: 99.8%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>© 2026 FIFA World Cup Ops</p>
+        <p>AI Support: Gemini 3.5 Flash</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Topbar Header -->
+      <header class="top-bar glass">
+        <div class="top-left">
+          <h1 id="viewTitle">Stadium Command Center</h1>
+          <p id="viewSubtitle" class="text-muted">Real-time crowd predictions and incident dispatch dashboard.</p>
+        </div>
+        
+        <div class="top-right">
+          <!-- Live Alerts Ticker -->
+          <div class="alert-ticker glass">
+            <span class="ticker-label"><i data-lucide="bell" class="pulse"></i> Broadcast:</span>
+            <div class="ticker-content" id="tickerContent">
+              No active warnings. Gate capacity flow operating within optimal limits (84%).
+            </div>
+          </div>
+
+          <div class="user-profile">
+            <div class="avatar">
+              <span>OP</span>
+            </div>
+            <div class="profile-info">
+              <span class="profile-name">Command Operator</span>
+              <span class="profile-role">Lead Supervisor</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Content Wrappers -->
+      <div class="view-viewport">
+        
+        <!-- View 1: Stadium Command Center -->
+        <section id="commandView" class="view-panel active">
+          <div class="command-grid">
+            
+            <!-- Left Side: Live Map & Control -->
+            <div class="map-card glass card-span-2">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="map" class="text-blue"></i>
+                  <h3>Interactive Live Heatmap</h3>
+                </div>
+                <div class="map-controls">
+                  <button class="map-btn active" data-map-layer="density">Crowd Density</button>
+                  <button class="map-btn" data-map-layer="incidents">Incidents</button>
+                  <button class="map-btn" data-map-layer="volunteers">Volunteers</button>
+                </div>
+              </div>
+              <div class="map-canvas-container">
+                <canvas id="stadiumCanvas"></canvas>
+                <div class="map-overlay-info glass">
+                  <div class="legend-item"><span class="legend-color density-high"></span> High Density</div>
+                  <div class="legend-item"><span class="legend-color density-medium"></span> Medium</div>
+                  <div class="legend-item"><span class="legend-color density-low"></span> Low</div>
+                  <div class="legend-item"><span class="legend-color incident-dot"></span> Incident</div>
+                  <div class="legend-item"><span class="legend-color volunteer-dot"></span> Volunteer</div>
+                </div>
+              </div>
+              <div class="card-footer-controls">
+                <span>Click map to log manual incident or click incident pin to dispatch help.</span>
+                <button class="btn btn-sm btn-outline" id="btnResetSimulation">
+                  <i data-lucide="refresh-cw"></i> Reset Heatmap
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Side: AI Assistant Chat Panel -->
+            <div class="chat-card glass">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="cpu" class="text-green"></i>
+                  <h3>GenAI Operations Advisor</h3>
+                </div>
+                <span class="badge badge-accent">Decision Support</span>
+              </div>
+              <div class="chat-messages" id="opsChatMessages">
+                <div class="message ai">
+                  <div class="message-sender">
+                    <i data-lucide="sparkles" class="chat-ai-icon"></i>
+                    <span>Gemini Core</span>
+                  </div>
+                  <div class="message-text">
+                    Hello Operator. I am analyzing data feeds from Gates A-F, ticket scanners, and weather satellites. Enter a query or select a scenario below for predictive simulations.
+                  </div>
+                  <div class="message-time">Just now</div>
+                </div>
+              </div>
+              <div class="chat-quick-suggestions">
+                <button class="chip-btn" data-query="Simulate gate closure">Simulate Gate B Closure</button>
+                <button class="chip-btn" data-query="Assess transit delays">Analyze Transit Delay Impact</button>
+                <button class="chip-btn" data-query="Optimize volunteer layout">Suggest Volunteer Reallocation</button>
+                <button class="chip-btn" data-query="Draft weather advisory">Draft Heat Advisory Plan</button>
+              </div>
+              <div class="chat-input-wrapper">
+                <input type="text" id="opsChatInput" placeholder="Ask AI to simulate, dispatch, or draft plans..." />
+                <button class="chat-send-btn" id="opsChatSendBtn">
+                  <i data-lucide="send"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Left: Incident Intelligence Center -->
+            <div class="incident-card glass card-span-2">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="alert-octagon" class="text-red"></i>
+                  <h3>Active Incident Intel & Dispatch</h3>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btnReportIncident">
+                  <i data-lucide="plus"></i> Report Incident
+                </button>
+              </div>
+              <div class="incident-table-wrapper">
+                <table class="incident-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Incident Type</th>
+                      <th>Location</th>
+                      <th>Severity</th>
+                      <th>Time Elapsed</th>
+                      <th>AI Recommended Dispatch</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incidentTableBody">
+                    <!-- Dynamic rendering -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Bottom Right: Live Analytics & Predictions -->
+            <div class="analytics-card glass">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="trending-up" class="text-gold"></i>
+                  <h3>Gate Wait-Times & Predictive Crowd Flow</h3>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="gatesWaitTimeChart"></canvas>
+              </div>
+              <div class="analytics-details">
+                <div class="analytic-item">
+                  <div class="item-header">
+                    <span>Gate B Backlog Warning</span>
+                    <span class="text-red font-bold">25 min</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill progress-red" style="width: 85%"></div>
+                  </div>
+                </div>
+                <div class="analytic-item">
+                  <div class="item-header">
+                    <span>Gate A Flow (VIP/Press)</span>
+                    <span class="text-green font-bold">4 min</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill progress-green" style="width: 15%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- View 2: Fan Concierge Hub -->
+        <section id="fanView" class="view-panel">
+          <div class="fan-grid">
+            
+            <!-- Left Side: Interactive Multilingual AI Assistant -->
+            <div class="fan-assistant-card glass">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="sparkles" class="text-green"></i>
+                  <h3>Multilingual Fan Assistant</h3>
+                </div>
+                <div class="language-selector">
+                  <select id="fanLangSelect">
+                    <option value="en">🇺🇸 English</option>
+                    <option value="es">🇲🇽 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="ja">🇯🇵 日本語</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="fan-chat-container">
+                <div class="fan-chat-messages" id="fanChatMessages">
+                  <!-- Dynamic welcome message -->
+                </div>
+                <div class="voice-wave-container hidden" id="voiceWaveContainer">
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <span class="voice-status">Listening... Speak now</span>
+                </div>
+                
+                <div class="fan-chat-quickchips">
+                  <button class="fan-chip" data-prompt="Where is Gate C and how is the wait time?">Gate C wait time?</button>
+                  <button class="fan-chip" data-prompt="Find step-free accessibility route to Section 112">Wheelchair route Section 112</button>
+                  <button class="fan-chip" data-prompt="How do I get back to Manhattan using public transit?">Transit back to Manhattan</button>
+                  <button class="fan-chip" data-prompt="Show me options for eco-friendly foods nearby">Gluten-free / Eco-foods</button>
+                </div>
+                
+                <div class="fan-input-bar">
+                  <button class="fan-voice-btn" id="fanVoiceBtn" title="Speak to assistant">
+                    <i data-lucide="mic"></i>
+                  </button>
+                  <input type="text" id="fanChatInput" placeholder="Ask anything in your language..." />
+                  <button class="fan-send-btn" id="fanChatSendBtn">
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column Top: 2.5D Wayfinder and Ticket Route Guide -->
+            <div class="fan-wayfinder-card glass">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <i data-lucide="navigation" class="text-blue"></i>
+                  <h3>Interactive Seat Wayfinder</h3>
+                </div>
+                <div class="accessibility-toggle">
+                  <label class="switch">
+                    <input type="checkbox" id="chkAccessibility">
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="toggle-label"><i data-lucide="accessibility" class="text-blue"></i> Step-free Routing</span>
+                </div>
+              </div>
+              <div class="wayfinder-body">
+                <div class="route-selectors">
+                  <div class="select-group">
+                    <label>Starting Point</label>
+                    <select id="startPointSelect">
+                      <option value="entryA">Gate A (North Transit Hub)</option>
+                      <option value="entryB">Gate B (Parking Lot E/F)</option>
+                      <option value="entryC" selected>Gate C (Main Plaza)</option>
+                      <option value="entryD">Gate D (Rideshare Drop-off)</option>
+                    </select>
+                  </div>
+                  <div class="select-group">
+                    <label>Destination (Seat / Section)</label>
+                    <select id="endSectionSelect">
+                      <option value="sec101">Section 101 - Lower Tier</option>
+                      <option value="sec112">Section 112 - Mid Tier (Accessible)</option>
+                      <option value="sec220" selected>Section 220 - Upper Ring</option>
+                      <option value="sec305">Section 305 - Club Suites</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="wayfinder-canvas-container">
+                  <canvas id="wayfinderCanvas"></canvas>
+                  <div class="route-steps glass" id="routeSteps">
+                    <!-- Directions generated dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column Bottom Grid: Queue Optimizer & Sustainability Challenge -->
+            <div class="fan-subgrid card-span-2">
+              
+              <!-- Concession & Queue Optimizer -->
+              <div class="concession-card glass">
+                <div class="card-header">
+                  <div class="card-header-left">
+                    <i data-lucide="utensils" class="text-gold"></i>
+                    <h3>Smart Food & Merch Queue Optimizer</h3>
+                  </div>
+                </div>
+                <div class="concessions-list" id="concessionsList">
+                  <!-- Dynamic concessions list -->
+                </div>
+              </div>
+
+              <!-- Green Sustainability Tracker -->
+              <div class="sustainability-card glass">
+                <div class="card-header">
+                  <div class="card-header-left">
+                    <i data-lucide="leaf" class="text-green"></i>
+                    <h3>World Cup Eco-Goal Challenge</h3>
+                  </div>
+                  <div class="points-badge">
+                    <span id="ecoPointsVal">120</span> <small>Pts</small>
+                  </div>
+                </div>
+                <div class="eco-body">
+                  <div class="eco-instructions">
+                    <p>Help make the 2026 World Cup the greenest in history! Earn 50 points for recycling your cups.</p>
+                  </div>
+                  
+                  <div class="upload-zone" id="sustainabilityDropZone">
+                    <i data-lucide="camera" class="upload-icon"></i>
+                    <p class="upload-text">Upload photo of your cup deposited in a Smart Bin</p>
+                    <span class="upload-subtext">Click to browse or drop an image file</span>
+                    <input type="file" id="ecoFileInput" style="display:none" accept="image/*">
+                  </div>
+                  
+                  <div class="scanning-loader hidden" id="ecoScanner">
+                    <div class="scanner-bar"></div>
+                    <p>AI Engine scanning for cup & smart bin alignment...</p>
+                  </div>
+                  
+                  <div class="scan-success-alert hidden" id="ecoSuccessAlert">
+                    <i data-lucide="check-circle" class="text-green"></i>
+                    <div>
+                      <h4 class="text-green">Recycling Confirmed!</h4>
+                      <p>AI recognized a biodegradable FIFA cup. +50 points added.</p>
+                    </div>
+                  </div>
+                  
+                  <div class="eco-rewards">
+                    <span class="reward-title">Available Reward:</span>
+                    <div class="reward-badge">
+                      <i data-lucide="ticket"></i>
+                      <span>Free Subway Pass (150 Pts req.)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Incident Modal -->
+  <div class="modal-backdrop" id="incidentModal">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3>Report Live Stadium Incident</h3>
+        <button class="modal-close" id="btnCloseIncidentModal">&times;</button>
+      </div>
+      <form id="incidentForm">
+        <div class="form-group">
+          <label for="modalIncidentType">Incident Type</label>
+          <select id="modalIncidentType" required>
+            <option value="Medical Assistance">Medical Assistance (Heat exhaustion, minor injury)</option>
+            <option value="Overcrowding">Gate Congestion / Overcrowding</option>
+            <option value="Debris Hazard">Hazard / Spill / Debris</option>
+            <option value="Lost Child">Lost Child / Separated Party</option>
+            <option value="Security Alert">Disorderly Conduct / Security Request</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalIncidentLocation">Location (Sector / Gate)</label>
+          <input type="text" id="modalIncidentLocation" placeholder="e.g. Sector 122, Gate C, Parking Lot E" required>
+        </div>
+        <div class="form-group">
+          <label for="modalIncidentSeverity">Severity</label>
+          <select id="modalIncidentSeverity">
+            <option value="Low">Low (Informational, standard cleanup)</option>
+            <option value="Medium" selected>Medium (Action needed, no immediate threat)</option>
+            <option value="High">High (Immediate safety/medical deployment required)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalIncidentDesc">Incident Details</label>
+          <textarea id="modalIncidentDesc" rows="3" placeholder="Describe the issue for the AI dispatch model..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="btnCancelIncidentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit to AI Dispatch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="data-store.js"></script>
+  <script src="command-center.js"></script>
+  <script src="fan-concierge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
